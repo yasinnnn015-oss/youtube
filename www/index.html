@@ -36,6 +36,12 @@
       <div class="prog"><i id="prog"></i></div>
     </section>
 
+    <div class="glass import">
+      <button type="button" class="go wide" id="pick-sub">📄 انتخاب فایل زیرنویس (SRT / VTT)</button>
+      <input id="file" type="file" accept=".srt,.vtt,.txt,text/vtt,application/x-subrip,text/plain" hidden />
+      <p id="file-name">زیرنویس انگلیسی ویدیو را به‌صورت فایل انتخاب کنید؛ ترجمه فارسی خودکار ساخته می‌شود.</p>
+    </div>
+
     <div id="chips" class="chips" hidden>
       <button class="chip on" id="t-en">متن اصلی</button>
       <button class="chip on" id="t-fa">ترجمه</button>
@@ -88,6 +94,12 @@
       <label>پس‌زمینه‌ی خط</label>
       <input id="s-bg" type="range" min="0" max="80" step="5" />
       <output id="s-bg-o"></output>
+    </div>
+
+    <div class="row">
+      <label>تأخیر زیرنویس (ثانیه)</label>
+      <input id="s-off" type="range" min="-15" max="15" step="0.5" />
+      <output id="s-off-o"></output>
     </div>
 
     <div class="row">

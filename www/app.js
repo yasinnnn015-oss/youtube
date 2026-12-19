@@ -7,7 +7,7 @@
 
   // ---------- تنظیمات ماندگار ----------
   const DEFAULTS = {
-    showEn: true, showFa: true, faFirst: false, showList: true, autoScroll: true,
+    showEn: true, showFa: true, faFirst: false, showList: true, autoScroll: true, offset: 0,
     en: { size: 18, color: "#ffffff", weight: 400, shadow: 0, bg: 0 },
     fa: { size: 20, color: "#ffd28a", weight: 700, shadow: 0, bg: 0 },
   };
@@ -79,26 +79,41 @@
   // ---------- شروع ----------
   let cues = [], activeIdx = -2, timer = null;
 
-  async function start(input) {
+  // فقط ویدیو را بارگذاری می‌کند؛ زیرنویس از فایل می‌آید
+  function start(input) {
     const id = parseVideoId(input);
     if (!id) return setStatus("لینک یوتیوب معتبر نیست.", true);
-    stopSync();
-    live.hidden = chips.hidden = list.hidden = true;
-    cues = []; activeIdx = -2;
     loadPlayer(id);
-    setStatus("در حال دریافت و ترجمه زیرنویس…");
+    if (!cues.length) setStatus("حالا فایل زیرنویس ویدیو را انتخاب کنید.");
+    else setStatus("");
+  }
+
+  // ---------- خواندن و ترجمه فایل زیرنویس ----------
+  $("pick-sub").onclick = () => $("file").click();
+  $("file").onchange = async (e) => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    if (!f) return;
     try {
-      const data = await window.loadSubs(id, (p) => setStatus(`در حال ترجمه… ${Math.round(p * 100)}٪`));
-      cues = data.cues;
+      const text = await f.text();
+      const parsed = window.parseSubtitles(text);
+      if (!parsed.length) throw new Error("در این فایل زیرنویسی پیدا نشد. فایل باید SRT یا VTT باشد.");
+      stopSync();
+      live.hidden = chips.hidden = list.hidden = true;
+      cues = parsed; activeIdx = -2;
+      $("file-name").textContent = f.name + " — " + parsed.length + " جمله";
+      setStatus("در حال ترجمه به فارسی… ۰٪");
+      await window.translateCues(cues, (p) => setStatus(`در حال ترجمه به فارسی… ${Math.round(p * 100)}٪`));
       renderList();
-      setStatus(data.auto ? "زیرنویس این ویدیو خودکار است؛ دقت متن و ترجمه ممکن است کمتر باشد." : "");
+      setStatus("");
       live.hidden = chips.hidden = list.hidden = false;
       curEn.textContent = curFa.textContent = "";
       startSync();
-    } catch (e) {
-      setStatus((e && e.message) || "خطا در دریافت زیرنویس", true);
+    } catch (err) {
+      setStatus((err && err.message) || "خطا در خواندن یا ترجمه‌ی زیرنویس", true);
+      if (cues.length) { renderList(); live.hidden = chips.hidden = list.hidden = false; startSync(); }
     }
-  }
+  };
 
   const fmt = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 
@@ -120,7 +135,7 @@
   list.addEventListener("click", (e) => {
     const li = e.target.closest("li");
     if (!li || !player || !player.seekTo) return;
-    player.seekTo(cues[+li.dataset.i].start, true);
+    player.seekTo(cues[+li.dataset.i].start + (S.offset || 0), true);
     player.playVideo();
   });
 
@@ -137,7 +152,7 @@
 
   function tick() {
     if (!player || !player.getCurrentTime || !cues.length) return;
-    const t = player.getCurrentTime();
+    const t = player.getCurrentTime() - (S.offset || 0);
     const idx = findCue(t);
 
     if (idx >= 0) {
@@ -195,7 +210,9 @@
     setSeg("s-weight", o.weight);
     setSeg("s-shadow", o.shadow);
     setSeg("s-auto", S.autoScroll ? 1 : 0);
+    $("s-off").value = S.offset || 0; $("s-off-o").textContent = (S.offset || 0) + "s";
   }
+  $("s-off").oninput = (e) => { S.offset = +e.target.value; save(); applySettings(); activeIdx = -2; };
   document.querySelectorAll(".tab").forEach((b) => (b.onclick = () => { tabKey = b.dataset.k; syncSheet(); }));
   $("s-size").oninput = (e) => { S[tabKey].size = +e.target.value; save(); applySettings(); };
   $("s-bg").oninput = (e) => { S[tabKey].bg = +e.target.value; save(); applySettings(); };

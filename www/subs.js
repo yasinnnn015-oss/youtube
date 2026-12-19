@@ -111,6 +111,68 @@
     return data;
   }
 
+  // ---------- خواندن فایل زیرنویس SRT / VTT ----------
+  function parseTime(s) {
+    // 00:01:02,500 | 00:01:02.500 | 01:02.500
+    const m = s.trim().match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})[.,](\d{1,3})$/);
+    if (!m) return null;
+    return (+(m[1] || 0)) * 3600 + +m[2] * 60 + +m[3] + +m[4].padEnd(3, "0") / 1000;
+  }
+
+  function parseSubtitles(text) {
+    text = String(text || "").replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    const blocks = text.split(/\n{2,}/);
+    const cues = [];
+    for (const block of blocks) {
+      const lines = block.split("\n");
+      const ti = lines.findIndex((l) => l.includes("-->"));
+      if (ti < 0) continue;
+      const [a, b] = lines[ti].split("-->");
+      const start = parseTime(a);
+      const end = parseTime((b || "").trim().split(/\s+/)[0] || "");
+      if (start == null || end == null) continue;
+      const t = lines
+        .slice(ti + 1)
+        .join(" ")
+        .replace(/<[^>]*>/g, "")
+        .replace(/\{\\[^}]*\}/g, "")
+        .replace(/&nbsp;/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!t) continue;
+      const last = cues[cues.length - 1];
+      if (last && last.text === t && start - (last.start + last.dur) < 0.5) {
+        last.dur = Math.max(last.dur, end - last.start); // خط تکراری (زیرنویس خودکار)
+        continue;
+      }
+      cues.push({ start, dur: Math.max(0.3, end - start), text: t });
+    }
+    cues.sort((x, y) => x.start - y.start);
+    for (let i = 0; i < cues.length - 1; i++) {
+      const e = cues[i].start + cues[i].dur;
+      if (e > cues[i + 1].start) cues[i].dur = Math.max(0.3, cues[i + 1].start - cues[i].start);
+    }
+    return cues;
+  }
+
+  async function translateCues(cues, onProgress) {
+    if (isNative) return translateAll(cues, onProgress);
+    // حالت مرورگر (توسعه): ترجمه از طریق server.js
+    const res = await fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cues: cues.map((c) => ({ text: c.text })) }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "خطا در ترجمه");
+    data.cues.forEach((c, i) => (cues[i].fa = c.fa));
+  }
+
+  window.parseSubtitles = parseSubtitles;
+  window.translateCues = translateCues;
   window.loadSubs = (videoId, onProgress) => (isNative ? loadNative(videoId, onProgress) : loadViaServer(videoId));
   window.IS_NATIVE = isNative;
 })();
