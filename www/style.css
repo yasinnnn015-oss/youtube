@@ -1,0 +1,151 @@
+:root {
+  --bg: #0b0d14;
+  --glass: rgba(255, 255, 255, 0.08);
+  --glass-strong: rgba(255, 255, 255, 0.14);
+  --stroke: rgba(255, 255, 255, 0.18);
+  --text: #f3f5fa;
+  --muted: rgba(243, 245, 250, 0.6);
+  --accent: #7c9cff;
+  --accent2: #ff8ad8;
+
+  /* استایل هر زیرنویس (از app.js مقدار می‌گیرد) */
+  --en-size: 18px; --en-color: #ffffff; --en-weight: 400; --en-shadow: none; --en-bg: rgba(0,0,0,0);
+  --fa-size: 20px; --fa-color: #ffd28a; --fa-weight: 700; --fa-shadow: none; --fa-bg: rgba(0,0,0,0);
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow-x: hidden; }
+body {
+  font-family: "Vazirmatn", "Vazir", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-user-select: none; user-select: none;
+}
+
+/* ---------- پس‌زمینه ---------- */
+.bg { position: fixed; inset: 0; z-index: 0; overflow: hidden;
+  background: radial-gradient(120% 80% at 80% 0%, #1b2140 0%, var(--bg) 60%); }
+.orb { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; }
+.o1 { width: 280px; height: 280px; background: #5b7cff; top: -60px; right: -80px; animation: drift 18s ease-in-out infinite alternate; }
+.o2 { width: 240px; height: 240px; background: #ff5fc8; top: 38%; left: -90px; animation: drift 22s ease-in-out infinite alternate-reverse; }
+.o3 { width: 260px; height: 260px; background: #2fd4c0; bottom: -80px; right: -40px; opacity: .35; animation: drift 26s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(30px, -40px) scale(1.12); } }
+
+/* ---------- شیشه ---------- */
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  border-radius: 22px;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+
+.app {
+  position: relative; z-index: 1; max-width: 760px; margin: 0 auto;
+  padding: calc(10px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* ---------- نوار ورودی ---------- */
+.bar { padding: 8px; }
+#form { display: flex; gap: 8px; align-items: center; }
+#url {
+  flex: 1; min-width: 0; padding: 12px 14px; font-size: 15px; color: var(--text);
+  background: rgba(0, 0, 0, .25); border: 1px solid var(--stroke); border-radius: 14px; outline: none;
+  -webkit-user-select: text; user-select: text;
+}
+#url:focus { border-color: var(--accent); }
+#url::placeholder { color: var(--muted); }
+button { font: inherit; color: var(--text); border: 0; background: none; }
+button:active { transform: scale(.96); }
+.icon { width: 44px; height: 44px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--stroke); font-size: 18px; }
+.go {
+  padding: 0 20px; height: 44px; border-radius: 14px; font-weight: 700; color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 6px 20px rgba(124, 156, 255, .4);
+}
+
+/* ---------- ویدیو ---------- */
+.video { padding: 6px; overflow: hidden; }
+.ratio { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 17px; overflow: hidden; background: #000; }
+#player, #player iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+#placeholder { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--muted); text-align: center; padding: 20px; }
+#placeholder span { font-size: 44px; opacity: .6; }
+#placeholder p { margin: 0; font-size: 14px; }
+.ratio.ready #placeholder { display: none; }
+
+.note { padding: 12px 14px; font-size: 13.5px; color: var(--muted); text-align: center; }
+.note.error { color: #ff9aa2; }
+
+/* ---------- زیرنویس زنده ---------- */
+.live { padding: 14px 14px 12px; min-height: 120px; display: flex; flex-direction: column; justify-content: center; gap: 10px; text-align: center; }
+.pair { display: flex; flex-direction: column; gap: 8px; }
+.ln { padding: 4px 10px; border-radius: 12px; line-height: 1.7; transition: opacity .25s; }
+.ln:empty { display: none; }
+.ln.en { font-size: var(--en-size); color: var(--en-color); font-weight: var(--en-weight); text-shadow: var(--en-shadow); background: var(--en-bg); direction: ltr; }
+.ln.fa { font-size: var(--fa-size); color: var(--fa-color); font-weight: var(--fa-weight); text-shadow: var(--fa-shadow); background: var(--fa-bg); }
+body.fa-first .ln.fa { order: -1; }
+body.hide-en .ln.en { display: none; }
+body.hide-fa .ln.fa { display: none; }
+.live.silent .pair { opacity: .35; }
+
+.prog { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, .12); overflow: hidden; }
+.prog i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+
+/* ---------- دکمه‌های سریع ---------- */
+.chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; padding: 10px 16px; border-radius: 999px; font-size: 14px; white-space: nowrap;
+  background: var(--glass); border: 1px solid var(--stroke); color: var(--muted);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.chip.on { color: #fff; background: linear-gradient(135deg, rgba(124,156,255,.55), rgba(255,138,216,.4)); border-color: rgba(255,255,255,.35); }
+
+/* ---------- فهرست ---------- */
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.list li {
+  padding: 10px 14px; border-radius: 16px; cursor: pointer;
+  background: var(--glass); border: 1px solid transparent; opacity: .42;
+  transition: opacity .25s, background .25s, transform .25s, border-color .25s, box-shadow .25s;
+}
+.list li.active {
+  opacity: 1; transform: scale(1.015);
+  background: var(--glass-strong); border-color: rgba(255, 255, 255, .4);
+  box-shadow: 0 8px 30px rgba(124, 156, 255, .35), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.list .t { font-size: 11px; color: var(--muted); direction: ltr; text-align: left; margin-bottom: 2px; }
+.list .ln { padding: 2px 0; background: none; }
+.list .ln.en { font-size: calc(var(--en-size) - 3px); text-align: left; }
+.list .ln.fa { font-size: calc(var(--fa-size) - 3px); text-align: right; }
+.list li.active .ln.en { font-weight: 700; }
+.list li:not(.active) .ln { text-shadow: none; }
+.list-hidden #list { display: none; }
+
+/* ---------- پنل استایل ---------- */
+.sheet-bg { position: fixed; inset: 0; z-index: 9; background: rgba(0, 0, 0, .45); }
+.sheet {
+  position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; max-width: 760px; margin: 0 auto;
+  border-radius: 28px 28px 0 0; padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+  background: rgba(20, 24, 40, .72); max-height: 82dvh; overflow-y: auto;
+  animation: up .28s ease-out;
+}
+@keyframes up { from { transform: translateY(100%); } }
+.grab { width: 44px; height: 5px; border-radius: 5px; background: rgba(255,255,255,.3); margin: 0 auto 10px; }
+.sheet h3 { margin: 0 0 12px; font-size: 16px; }
+.tabs { display: flex; gap: 6px; padding: 4px; border-radius: 14px; background: rgba(0,0,0,.28); margin-bottom: 14px; }
+.tab { flex: 1; padding: 10px; border-radius: 11px; color: var(--muted); font-size: 14px; }
+.tab.on { background: var(--glass-strong); color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.08); }
+.row label { flex: none; width: 96px; font-size: 13.5px; color: var(--muted); }
+.row input[type=range] { flex: 1; accent-color: var(--accent); }
+.row output { width: 34px; text-align: center; font-size: 13px; color: var(--muted); direction: ltr; }
+.swatches { flex: 1; display: flex; gap: 8px; flex-wrap: wrap; }
+.sw { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255,255,255,.35); }
+.sw.sel { outline: 2px solid #fff; outline-offset: 2px; }
+input[type=color] { width: 34px; height: 34px; padding: 0; border: 0; background: none; border-radius: 50%; overflow: hidden; }
+.seg { flex: 1; display: flex; padding: 3px; border-radius: 12px; background: rgba(0,0,0,.28); }
+.seg button { flex: 1; padding: 8px; border-radius: 9px; font-size: 13px; color: var(--muted); }
+.seg button.on { background: var(--glass-strong); color: #fff; }
+.actions { display: flex; gap: 10px; margin-top: 14px; }
+.actions .go { flex: 1; }
+
+@media (min-width: 720px) { .live { min-height: 150px; } }

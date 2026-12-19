@@ -1,0 +1,14 @@
+{
+	"appId": "com.dualsubs.app",
+	"appName": "زیرنویس دوزبانه",
+	"webDir": "www",
+	"backgroundColor": "#0b0d14",
+	"server": {
+		"androidScheme": "https"
+	},
+	"plugins": {
+		"CapacitorHttp": {
+			"enabled": true
+		}
+	}
+}

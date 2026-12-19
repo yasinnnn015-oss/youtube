@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0b0d14" />
+  <title>زیرنویس دوزبانه</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i></div>
+
+  <div class="app">
+    <header class="glass bar">
+      <form id="form">
+        <input id="url" type="url" inputmode="url" dir="ltr" placeholder="لینک یوتیوب" autocomplete="off" />
+        <button type="button" id="paste" class="icon" aria-label="چسباندن">📋</button>
+        <button type="submit" class="go">پخش</button>
+      </form>
+    </header>
+
+    <div class="glass video">
+      <div class="ratio">
+        <div id="player"></div>
+        <div id="placeholder"><span>▶</span><p>لینک ویدیو را بچسبانید و «پخش» را بزنید</p></div>
+      </div>
+    </div>
+
+    <div id="status" class="glass note" hidden></div>
+
+    <section id="live" class="glass live" hidden>
+      <div class="pair" id="live-pair">
+        <div class="ln en" id="cur-en" dir="ltr"></div>
+        <div class="ln fa" id="cur-fa" dir="rtl"></div>
+      </div>
+      <div class="prog"><i id="prog"></i></div>
+    </section>
+
+    <div id="chips" class="chips" hidden>
+      <button class="chip on" id="t-en">متن اصلی</button>
+      <button class="chip on" id="t-fa">ترجمه</button>
+      <button class="chip" id="swap">⇅ جابه‌جایی</button>
+      <button class="chip" id="t-list">فهرست</button>
+      <button class="chip" id="open-style">🎨 استایل</button>
+    </div>
+
+    <ol id="list" class="list" hidden></ol>
+  </div>
+
+  <!-- پنل استایل -->
+  <div id="sheet-bg" class="sheet-bg" hidden></div>
+  <aside id="sheet" class="glass sheet" hidden>
+    <div class="grab"></div>
+    <h3>استایل زیرنویس</h3>
+
+    <div class="tabs">
+      <button class="tab on" data-k="en">متن اصلی</button>
+      <button class="tab" data-k="fa">ترجمه فارسی</button>
+    </div>
+
+    <div class="row">
+      <label>اندازه</label>
+      <input id="s-size" type="range" min="12" max="40" step="1" />
+      <output id="s-size-o"></output>
+    </div>
+
+    <div class="row">
+      <label>رنگ</label>
+      <div class="swatches" id="swatches"></div>
+      <input id="s-color" type="color" />
+    </div>
+
+    <div class="row">
+      <label>ضخامت</label>
+      <div class="seg" id="s-weight">
+        <button data-v="400">معمولی</button><button data-v="700">ضخیم</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>سایه</label>
+      <div class="seg" id="s-shadow">
+        <button data-v="0">ندارد</button><button data-v="1">دارد</button>
+      </div>
+    </div>
+
+    <div class="row">
+      <label>پس‌زمینه‌ی خط</label>
+      <input id="s-bg" type="range" min="0" max="80" step="5" />
+      <output id="s-bg-o"></output>
+    </div>
+
+    <div class="row">
+      <label>دنبال‌کردن خودکار فهرست</label>
+      <div class="seg" id="s-auto">
+        <button data-v="0">خاموش</button><button data-v="1">روشن</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="chip" id="reset">بازنشانی</button>
+      <button class="go" id="close-style">تمام</button>
+    </div>
+  </aside>
+
+  <script src="https://www.youtube.com/iframe_api" async></script>
+  <script src="subs.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
